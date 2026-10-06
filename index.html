@@ -410,9 +410,25 @@
         <!-- 4. 変更・更新 -->
         <div class="check-wrap">
           <label class="check-row">
-            <input type="checkbox" id="chk-update">
+            <input type="checkbox" id="chk-update" onchange="toggleCond('cond-update', this); toggleUpdateMonth()">
             <span class="check-label">サービス等利用計画の変更・更新をした</span>
           </label>
+          <div class="cond" id="cond-update">
+            <div class="cond-radio-list">
+              <label class="cond-radio-row">
+                <input type="radio" name="update-sub" value="サービス等利用計画の変更" onchange="toggleUpdateMonth()">
+                <span>サービス等利用計画の変更</span>
+              </label>
+              <label class="cond-radio-row">
+                <input type="radio" name="update-sub" value="サービス等利用計画の更新" onchange="toggleUpdateMonth()">
+                <span>サービス等利用計画の更新</span>
+              </label>
+            </div>
+            <div id="update-month-wrap" style="display:none;margin-top:12px;">
+              <label class="field-label" for="f-update-month">更新月<span class="required">*</span></label>
+              <input type="month" id="f-update-month">
+            </div>
+          </div>
         </div>
 
         <!-- 5. モニタリング -->
@@ -428,8 +444,12 @@
                 <span>モニタリング時に担当者会議も行った</span>
               </label>
               <label class="cond-radio-row">
-                <input type="radio" name="monitoring-sub" value="モニタリングのみ行った">
-                <span>モニタリングのみ行った</span>
+                <input type="radio" name="monitoring-sub" value="通常モニタリングのみ行った">
+                <span>通常モニタリングのみ行った</span>
+              </label>
+              <label class="cond-radio-row">
+                <input type="radio" name="monitoring-sub" value="更新モニタリングを行った">
+                <span>更新モニタリングを行った</span>
               </label>
             </div>
           </div>
@@ -688,6 +708,16 @@ function prefillStatusNote(cb) {
   }
 }
 
+// 「更新」を選んだときだけ更新月の入力欄を出す
+function toggleUpdateMonth() {
+  const wrap = document.getElementById('update-month-wrap');
+  if (!wrap) return;
+  const sel = document.querySelector('input[name="update-sub"]:checked')?.value;
+  const show = document.getElementById('chk-update').checked && sel === 'サービス等利用計画の更新';
+  wrap.style.display = show ? 'block' : 'none';
+  if (!show) document.getElementById('f-update-month').value = '';
+}
+
 function toggleCond(condId, cb) {
   const el = document.getElementById(condId);
   if (!el) return;
@@ -933,7 +963,16 @@ async function submitForm() {
 
   const newplanChecked    = document.getElementById('chk-newplan').checked;
   const newplanSub        = newplanChecked    ? (document.querySelector('input[name="newplan-sub"]:checked')?.value    || '') : '';
-  const updateChecked      = document.getElementById('chk-update').checked      ? 'あり' : '';
+  // 変更・更新：J列に「サービス等利用計画の変更」or「サービス等利用計画の更新（2026年4月）」
+  const updateIsChecked   = document.getElementById('chk-update').checked;
+  const updateSubVal      = updateIsChecked ? (document.querySelector('input[name="update-sub"]:checked')?.value || '') : '';
+  const updateMonth       = v('f-update-month'); // "2026-04"
+  if (updateSubVal === 'サービス等利用計画の更新' && !updateMonth) {
+    showFormError('更新月を入力してください'); return;
+  }
+  const updateChecked = updateSubVal === 'サービス等利用計画の更新'
+    ? `${updateSubVal}（${updateMonth.split('-')[0]}年${parseInt(updateMonth.split('-')[1], 10)}月）`
+    : (updateSubVal || (updateIsChecked ? 'あり' : ''));
   const assessmentChecked  = document.getElementById('chk-assessment').checked  ? 'あり' : '';
   const monitoringChecked  = document.getElementById('chk-monitoring').checked;
   const monitoringSub     = monitoringChecked ? (document.querySelector('input[name="monitoring-sub"]:checked')?.value  || '') : '';
@@ -1258,6 +1297,8 @@ function resetForm() {
   document.getElementById('f-client').value = '';
   document.getElementById('f-remarks').value = '';
   document.getElementById('f-status-note').value = '';
+  document.getElementById('f-update-month').value = '';
+  document.getElementById('update-month-wrap').style.display = 'none';
   document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
   document.querySelectorAll('.cond').forEach(el => el.classList.remove('on'));
