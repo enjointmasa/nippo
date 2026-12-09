@@ -431,8 +431,9 @@
               </label>
             </div>
             <div id="update-month-wrap" style="display:none;margin-top:12px;">
-              <label class="field-label" for="f-update-month">更新月<span class="required">*</span></label>
-              <input type="month" id="f-update-month">
+              <label class="field-label" for="f-update-month">更新年月日<span class="required">*</span></label>
+              <input type="date" id="f-update-month">
+              <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">サービス等利用計画に記載されている日付を入力してください</p>
             </div>
           </div>
         </div>
@@ -714,7 +715,7 @@ function prefillStatusNote(cb) {
   }
 }
 
-// 「更新」を選んだときだけ更新月の入力欄を出す
+// 「更新」を選んだときだけ更新年月日の入力欄を出す
 function toggleUpdateMonth() {
   const wrap = document.getElementById('update-month-wrap');
   if (!wrap) return;
@@ -1005,12 +1006,12 @@ async function submitForm() {
   // 変更・更新：J列に「サービス等利用計画の変更」or「サービス等利用計画の更新（2026年4月）」
   const updateIsChecked   = document.getElementById('chk-update').checked;
   const updateSubVal      = updateIsChecked ? (document.querySelector('input[name="update-sub"]:checked')?.value || '') : '';
-  const updateMonth       = v('f-update-month'); // "2026-04"
-  if (updateSubVal === 'サービス等利用計画の更新' && !updateMonth) {
-    showFormError('更新月を入力してください'); return;
+  const updateDate        = v('f-update-month'); // "2026-04-01"（計画書に記載の日付）
+  if (updateSubVal === 'サービス等利用計画の更新' && !updateDate) {
+    showFormError('更新年月日を入力してください'); return;
   }
   const updateChecked = updateSubVal === 'サービス等利用計画の更新'
-    ? `${updateSubVal}（${updateMonth.split('-')[0]}年${parseInt(updateMonth.split('-')[1], 10)}月）`
+    ? `${updateSubVal}（${updateDate.split('-')[0]}年${parseInt(updateDate.split('-')[1], 10)}月${parseInt(updateDate.split('-')[2], 10)}日）`
     : (updateSubVal || (updateIsChecked ? 'あり' : ''));
   const assessmentChecked  = document.getElementById('chk-assessment').checked  ? 'あり' : '';
   const monitoringChecked  = document.getElementById('chk-monitoring').checked;
